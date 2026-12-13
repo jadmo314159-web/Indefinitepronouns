@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#UNDERSTAND - Indefinite Pronouns</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        // Colores amables a la vista (Tonos salvia, crema cálido y pizarra suave)
+                        cream: '#FAF9F6',
+                        sage: {
+                            50: '#F2F7F4',
+                            100: '#E1EDE6',
+                            200: '#C3DBC9',
+                            500: '#5B8E7D',
+                            600: '#467264',
+                            700: '#375A4F',
+                        },
+                        night: {
+                            bg: '#161B22',
+                            card: '#21262D',
+                            border: '#30363D',
+                            text: '#E6EDF3',
+                            muted: '#8B949E'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos para el efecto 3D de las Flashcards */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        
+        /* Transición suave para tarjetas que desaparecen en el juego de parejas */
+        .match-card {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .match-card.matched-out {
+            opacity: 0;
+            transform: scale(0.75);
+            pointer-events: none;
+        }
+        
+        /* Animación de vibración suave para error */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-cream text-slate-800 dark:bg-night-bg dark:text-night-text min-h-screen flex flex-col transition-colors duration-300 selection:bg-sage-200 dark:selection:bg-sage-700">
+
+    <!-- Header / Navegación Principal -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-night-card/85 backdrop-blur-md border-b border-sage-200 dark:border-night-border transition-colors duration-300">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo y Título -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-sage-500 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+                    #U
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white leading-none">
+                        #UNDERSTAND
+                    </h1>
+                    <p class="text-xs font-medium text-sage-600 dark:text-sage-200 mt-0.5">
+                        Indefinite Pronouns • Level III
+                    </p>
+                </div>
+            </div>
+
+            <!-- Botón Día / Noche -->
+            <button id="themeToggle" onclick="toggleTheme()" aria-label="Cambiar tema día o noche"
+                class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sage-50 hover:bg-sage-100 dark:bg-night-bg dark:hover:bg-slate-800 border border-sage-200 dark:border-night-border text-sm font-semibold text-slate-700 dark:text-slate-200 transition-all shadow-sm active:scale-95">
+                <span id="themeIcon" class="text-base">🌙</span>
+                <span id="themeText" class="hidden sm:inline">Modo Noche</span>
+            </button>
+        </div>
+
+        <!-- Pestañas de Actividades -->
+        <nav class="max-w-5xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+            <button onclick="switchTab('flashcards')" id="tab-flashcards"
+                class="tab-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all bg-sage-500 text-white shadow-sm">
+                <span>🗂️</span> Flashcards
+            </button>
+            <button onclick="switchTab('matching')" id="tab-matching"
+                class="tab-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all bg-sage-50 dark:bg-night-bg text-slate-600 dark:text-night-muted hover:bg-sage-100 dark:hover:bg-slate-800">
+                <span>🧩</span> Unir Parejas
+            </button>
+            <button onclick="switchTab('test')" id="tab-test"
+                class="tab-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all bg-sage-50 dark:bg-night-bg text-slate-600 dark:text-night-muted hover:bg-sage-100 dark:hover:bg-slate-800">
+                <span>📝</span> Test (1 - 5)
+            </button>
+        </nav>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =========================================================
+             SECCIÓN 1: FLASHCARDS INTERACTIVAS
+        ========================================================== -->
+        <section id="view-flashcards" class="space-y-6">
+            <div class="text-center max-w-xl mx-auto">
+                <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Tarjetas de Estudio</h2>
+                <p class="text-sm text-slate-600 dark:text-night-muted mt-1">
+                    Toca la tarjeta para ver su significado y ejemplos. Usa el botón de altavoz para escuchar la pronunciación en inglés.
+                </p>
+            </div>
+
+            <!-- Filtro por categoría -->
+            <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="filterFlashcards('all')" id="filter-all" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sage-600 text-white shadow-sm transition">Todas (12)</button>
+                <button onclick="filterFlashcards('People')" id="filter-People" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-night-card border border-sage-200 dark:border-night-border text-slate-600 dark:text-slate-300 hover:bg-sage-50 transition">👤 People (Gente)</button>
+                <button onclick="filterFlashcards('Objects')" id="filter-Objects" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-night-card border border-sage-200 dark:border-night-border text-slate-600 dark:text-slate-300 hover:bg-sage-50 transition">📦 Objects (Objetos)</button>
+                <button onclick="filterFlashcards('Places')" id="filter-Places" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-night-card border border-sage-200 dark:border-night-border text-slate-600 dark:text-slate-300 hover:bg-sage-50 transition">📍 Places (Lugares)</button>
+            </div>
+
+            <!-- Contenedor de la Flashcard 3D -->
+            <div class="max-w-md mx-auto">
+                <div class="flex justify-between items-center text-xs font-semibold text-slate-500 dark:text-night-muted mb-2 px-1">
+                    <span id="fc-category-badge" class="px-2.5 py-1 rounded-lg bg-sage-100 dark:bg-sage-700/40 text-sage-700 dark:text-sage-200">People</span>
+                    <span id="fc-counter">1 / 12</span>
+                </div>
+
+                <div class="perspective-1000 w-full h-80 sm:h-84 cursor-pointer" onclick="flipCard()">
+                    <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                        
+                        <!-- Cara Frontal (Inglés) -->
+                        <div class="absolute inset-0 backface-hidden bg-white dark:bg-night-card rounded-3xl border-2 border-sage-200 dark:border-night-border shadow-md p-6 flex flex-col items-center justify-between">
+                            <span class="text-xs uppercase tracking-wider font-semibold text-slate-400 dark:text-night-muted">Indefinite Pronoun</span>
+                            
+                            <div class="text-center my-auto">
+                                <h3 id="fc-word" class="text-4xl sm:text-5xl font-extrabold text-slate-800 dark:text-white tracking-tight">
+                                    Everybody
+                                </h3>
+                                <p class="text-xs text-sage-600 dark:text-sage-200 mt-3 font-medium">
+                                    Toca la tarjeta para girar ↻
+                                </p>
+                            </div>
+
+                            <!-- Botón Pronunciación -->
+                            <button type="button" onclick="event.stopPropagation(); speakWord(currentCard().en)"
+                                class="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                                <span>🔊</span> Escuchar pronunciación
+                            </button>
+                        </div>
+
+                        <!-- Cara Trasera (Español y Ejemplos) -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-sage-50 dark:bg-night-card rounded-3xl border-2 border-sage-500 dark:border-sage-600 shadow-md p-6 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-sage-200">Significado y Ejemplo</span>
+                                <button type="button" onclick="event.stopPropagation(); speakWord(currentCard().en)"
+                                    class="p-2 rounded-xl bg-white dark:bg-night-bg border border-sage-200 dark:border-night-border text-sage-600 dark:text-sage-200 hover:bg-sage-100 transition" title="Escuchar palabra">
+                                    🔊
+                                </button>
+                            </div>
+
+                            <div class="text-center my-2">
+                                <p id="fc-translation" class="text-2xl sm:text-3xl font-extrabold text-sage-700 dark:text-white">
+                                    Todos
+                                </p>
+                            </div>
+
+                            <div class="bg-white dark:bg-night-bg p-4 rounded-2xl border border-sage-200 dark:border-night-border text-left">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <p id="fc-ex1-en" class="text-base font-semibold text-slate-800 dark:text-slate-100">Everybody likes music.</p>
+                                        <p id="fc-ex1-es" class="text-xs sm:text-sm text-slate-500 dark:text-night-muted mt-1">A todos les gusta la música.</p>
+                                    </div>
+                                    <button type="button" onclick="event.stopPropagation(); speakWord(currentCard().ex1.en)"
+                                        class="p-2 rounded-xl bg-sage-50 dark:bg-night-card text-sage-600 dark:text-sage-200 hover:bg-sage-100 shrink-0 text-sm" title="Escuchar oración">
+                                        🔊
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Controles de Navegación -->
+                <div class="flex items-center justify-between gap-3 mt-5">
+                    <button onclick="prevCard()" class="flex-1 py-3 px-4 rounded-2xl bg-white dark:bg-night-card border border-sage-200 dark:border-night-border font-semibold text-sm text-slate-700 dark:text-slate-200 hover:bg-sage-50 dark:hover:bg-slate-800 transition shadow-sm active:scale-95">
+                        ← Anterior
+                    </button>
+                    <button onclick="flipCard()" class="py-3 px-5 rounded-2xl bg-sage-100 dark:bg-sage-700/40 font-semibold text-sm text-sage-700 dark:text-sage-200 hover:bg-sage-200 transition active:scale-95">
+                        Voltear
+                    </button>
+                    <button onclick="nextCard()" class="flex-1 py-3 px-4 rounded-2xl bg-white dark:bg-night-card border border-sage-200 dark:border-night-border font-semibold text-sm text-slate-700 dark:text-slate-200 hover:bg-sage-50 dark:hover:bg-slate-800 transition shadow-sm active:scale-95">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECCIÓN 2: JUEGO DE UNIR PAREJAS (6 PALABRAS = 12 TARJETAS)
+        ========================================================== -->
+        <section id="view-matching" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-night-card p-4 sm:p-5 rounded-3xl border border-sage-200 dark:border-night-border shadow-sm">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white">Unir Parejas</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-night-muted mt-0.5">
+                        Empareja cada pronombre en inglés con su traducción. ¡Al acertar desaparecen y las demás suben!
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 self-end sm:self-center">
+                    <div class="px-3.5 py-2 rounded-xl bg-sage-50 dark:bg-night-bg border border-sage-200 dark:border-night-border text-sm font-bold text-sage-700 dark:text-sage-200">
+                        Parejas: <span id="match-progress">0</span> / 6
+                    </div>
+                    <button onclick="initMatchingGame()" class="px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+                        🔄 Nuevo Juego
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cuadrícula dinámica de 12 flashcards (Al eliminar elementos del DOM, CSS Grid ordena hacia arriba automáticamente) -->
+            <div id="matching-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 transition-all">
+                <!-- Se genera dinámicamente con JS -->
+            </div>
+
+            <!-- Mensaje de Victoria en Juego de Parejas -->
+            <div id="matching-win" class="hidden bg-white dark:bg-night-card rounded-3xl border-2 border-sage-500 p-8 text-center space-y-4 shadow-md">
+                <div class="text-5xl">🎉</div>
+                <h3 class="text-2xl font-extrabold text-slate-800 dark:text-white">¡Excelente trabajo!</h3>
+                <p class="text-slate-600 dark:text-night-muted text-sm max-w-md mx-auto">
+                    Has encontrado y emparejado correctamente las 6 palabras (12 tarjetas). ¿Quieres jugar otra ronda con palabras nuevas?
+                </p>
+                <button onclick="initMatchingGame()" class="px-6 py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow-sm transition active:scale-95">
+                    Jugar otra vez
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECCIÓN 3: TEST DE COMPLETAR 10 ORACIONES (NOTA 1.0 - 5.0)
+        ========================================================== -->
+        <section id="view-test" class="hidden space-y-6">
+            
+            <!-- Vista de Pregunta Activa -->
+            <div id="test-container" class="bg-white dark:bg-night-card rounded-3xl border border-sage-200 dark:border-night-border shadow-sm p-5 sm:p-8 space-y-6">
+                <!-- Barra superior de progreso -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs sm:text-sm font-bold">
+                        <span class="text-sage-600 dark:text-sage-200">Pregunta <span id="q-number">1</span> de 10</span>
+                        <span class="text-slate-500 dark:text-night-muted">Aciertos: <span id="q-score">0</span></span>
+                    </div>
+                    <div class="w-full h-2.5 bg-sage-100 dark:bg-night-bg rounded-full overflow-hidden">
+                        <div id="q-progress-bar" class="h-full bg-sage-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Enunciado de la Oración -->
+                <div class="py-4 px-4 sm:px-6 rounded-2xl bg-sage-50/70 dark:bg-night-bg border border-sage-100 dark:border-night-border text-center space-y-2">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-night-card text-sage-700 dark:text-sage-200 border border-sage-200 dark:border-night-border">
+                        Completa la oración correctamente
+                    </span>
+                    <p id="q-sentence" class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white leading-relaxed pt-2">
+                        ________ likes music.
+                    </p>
+                    <p id="q-hint-es" class="text-sm text-slate-500 dark:text-night-muted italic">
+                        (A todos les gusta la música.)
+                    </p>
+                </div>
+
+                <!-- Opciones de Respuesta (4 botones) -->
+                <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Opciones generadas dinámicamente -->
+                </div>
+
+                <!-- Retroalimentación Inmediata -->
+                <div id="q-feedback" class="hidden p-4 rounded-2xl text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="q-feedback-icon" class="text-xl">✅</span>
+                        <div>
+                            <p id="q-feedback-title" class="font-bold"></p>
+                            <p id="q-feedback-full" class="text-xs opacity-90 mt-0.5"></p>
+                        </div>
+                    </div>
+                    <button id="q-next-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-sm transition shrink-0 self-end sm:self-center">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Paso Intermedio: Ingreso del Nombre del Estudiante al terminar el Test -->
+            <div id="test-name-step" class="hidden bg-white dark:bg-night-card rounded-3xl border border-sage-200 dark:border-night-border shadow-md p-6 sm:p-10 text-center space-y-5">
+                <div class="text-5xl">✍️</div>
+                <div class="space-y-1">
+                    <h2 class="text-2xl font-extrabold text-slate-800 dark:text-white">¡Has terminado las 10 preguntas!</h2>
+                    <p class="text-sm text-slate-600 dark:text-night-muted">
+                        Escribe tu nombre completo para generar tu reporte de calificación.
+                    </p>
+                </div>
+
+                <div class="max-w-sm mx-auto space-y-3">
+                    <input type="text" id="student-name-input" placeholder="Escribe tu nombre aquí..."
+                        onkeydown="if(event.key === 'Enter') revealStudentResult()"
+                        class="w-full px-4 py-3.5 rounded-2xl bg-sage-50/70 dark:bg-night-bg border-2 border-sage-200 dark:border-night-border text-slate-800 dark:text-white font-semibold text-center focus:outline-none focus:border-sage-500 transition">
+                    <p id="name-error-msg" class="hidden text-xs font-semibold text-rose-500">
+                        Por favor, escribe tu nombre antes de ver el resultado.
+                    </p>
+                    <button onclick="revealStudentResult()" class="w-full py-3.5 px-6 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-base shadow-sm transition active:scale-95">
+                        Ver resultado
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vista de Resultados Finales (Escala 1.0 a 5.0) -->
+            <div id="test-results" class="hidden bg-white dark:bg-night-card rounded-3xl border border-sage-200 dark:border-night-border shadow-md p-6 sm:p-10 text-center space-y-6">
+                <div id="res-emoji" class="text-6xl">🏆</div>
+                
+                <!-- Reporte con Nombre del Estudiante y Calificación -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-sage-100/80 dark:bg-sage-700/30 border border-sage-300 dark:border-sage-600 max-w-lg mx-auto">
+                    <p id="res-student-summary" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+                        Estudiante: Nombre y su calificación: 5.0
+                    </p>
+                </div>
+
+                <div class="space-y-1">
+                    <p id="res-message" class="text-sm sm:text-base text-slate-600 dark:text-night-muted">Has terminado las 10 oraciones aleatorias.</p>
+                </div>
+
+                <!-- Tarjeta de Calificación 1 a 5 -->
+                <div class="max-w-xs mx-auto p-6 rounded-3xl bg-sage-50 dark:bg-night-bg border-2 border-sage-500">
+                    <p class="text-xs uppercase tracking-wider font-bold text-sage-700 dark:text-sage-200">Calificación Final (1.0 - 5.0)</p>
+                    <div class="text-5xl font-extrabold text-sage-600 dark:text-white my-2">
+                        <span id="res-grade">5.0</span> <span class="text-xl font-semibold text-slate-400">/ 5.0</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-600 dark:text-night-muted">
+                        Respuestas correctas: <span id="res-correct">10</span> de 10
+                    </p>
+                </div>
+
+                <button onclick="initTest()" class="px-7 py-3.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow-sm transition active:scale-95">
+                    🔄 Realizar nuevo Test (10 oraciones al azar)
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Pie de página solicitado -->
+    <footer class="mt-auto py-5 px-4 border-t border-sage-200 dark:border-night-border bg-white/60 dark:bg-night-card/60 text-center">
+        <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-night-muted">
+            Created by Jorge Delgado - 2026
+        </p>
+    </footer>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        /* =====================================================================
+           1. BASE DE DATOS: PRONOMBRES INDEFINIDOS Y LAS 24 ORACIONES GENERADAS
+        ====================================================================== */
+        const PRONOUNS_DATA = [
+            {
+                id: 1,
+                category: 'People',
+                en: 'Everybody',
+                es: 'Todos',
+                ex1: { en: 'Everybody likes music.', es: 'A todos les gusta la música.' },
+                ex2: { en: 'Everybody is in the classroom.', es: 'Todos están en el aula.' }
+            },
+            {
+                id: 2,
+                category: 'People',
+                en: 'Somebody',
+                es: 'Alguien',
+                ex1: { en: 'Somebody is at the door.', es: 'Alguien está en la puerta.' },
+                ex2: { en: 'Somebody called you today.', es: 'Alguien te llamó hoy.' }
+            },
+            {
+                id: 3,
+                category: 'People',
+                en: 'Nobody',
+                es: 'Nadie',
+                ex1: { en: 'Nobody knows the answer.', es: 'Nadie sabe la respuesta.' },
+                ex2: { en: 'Nobody came to the meeting.', es: 'Nadie vino a la reunión.' }
+            },
+            {
+                id: 4,
+                category: 'People',
+                en: 'Anybody',
+                es: 'Cualquiera / Alguien',
+                ex1: { en: 'Can anybody help me?', es: '¿Puede ayudarme alguien?' },
+                ex2: { en: 'Anybody can play this game.', es: 'Cualquiera puede jugar este juego.' }
+            },
+            {
+                id: 5,
+                category: 'Objects',
+                en: 'Everything',
+                es: 'Todo',
+                ex1: { en: 'Everything is ready for the trip.', es: 'Todo está listo para el viaje.' },
+                ex2: { en: 'I understand everything.', es: 'Entiendo todo.' }
+            },
+            {
+                id: 6,
+                category: 'Objects',
+                en: 'Something',
+                es: 'Algo',
+                ex1: { en: 'I need something to drink.', es: 'Necesito algo para tomar.' },
+                ex2: { en: 'Something is in my bag.', es: 'Algo está en mi bolso.' }
+            },
+            {
+                id: 7,
+                category: 'Objects',
+                en: 'Nothing',
+                es: 'Nada',
+                ex1: { en: 'There is nothing in the fridge.', es: 'No hay nada en el refrigerador.' },
+                ex2: { en: 'She said nothing.', es: 'Ella no dijo nada.' }
+            },
+            {
+                id: 8,
+                category: 'Objects',
+                en: 'Anything',
+                es: 'Cualquier cosa / Algo',
+                ex1: { en: 'Do you want anything to eat?', es: '¿Quieres algo para comer?' },
+                ex2: { en: 'You can eat anything.', es: 'Puedes comer cualquier cosa.' }
+            },
+            {
+                id: 9,
+                category: 'Places',
+                en: 'Everywhere',
+                es: 'En todas partes',
+                ex1: { en: 'We see phones everywhere.', es: 'Vemos teléfonos en todas partes.' },
+                ex2: { en: 'I looked for my keys everywhere.', es: 'Busqué mis llaves en todas partes.' }
+            },
+            {
+                id: 10,
+                category: 'Places',
+                en: 'Somewhere',
+                es: 'En algún lugar',
+                ex1: { en: 'Let\'s go somewhere quiet.', es: 'Vayamos a algún lugar tranquilo.' },
+                ex2: { en: 'My glasses are somewhere here.', es: 'Mis gafas están en algún lugar por aquí.' }
+            },
+            {
+                id: 11,
+                category: 'Places',
+                en: 'Nowhere',
+                es: 'En ninguna parte',
+                ex1: { en: 'My cat is nowhere to be found.', es: 'Mi gato no está por ninguna parte.' },
+                ex2: { en: 'We have nowhere to go tonight.', es: 'No tenemos a dónde ir esta noche.' }
+            },
+            {
+                id: 12,
+                category: 'Places',
+                en: 'Anywhere',
+                es: 'Donde sea / En algún lugar',
+                ex1: { en: 'We can sit anywhere.', es: 'Podemos sentarnos donde sea.' },
+                ex2: { en: 'I can\'t find my notebook anywhere.', es: 'No puedo encontrar mi cuaderno en ninguna parte.' }
+            }
+        ];
+
+        // Banco completo con las 24 oraciones generadas previamente
+        const ALL_SENTENCES = [
+            { sentence: "________ likes music.", answer: "Everybody", es: "A todos les gusta la música." },
+            { sentence: "________ is in the classroom.", answer: "Everybody", es: "Todos están en el aula." },
+            { sentence: "________ is at the door.", answer: "Somebody", es: "Alguien está en la puerta." },
+            { sentence: "________ called you today.", answer: "Somebody", es: "Alguien te llamó hoy." },
+            { sentence: "________ knows the answer.", answer: "Nobody", es: "Nadie sabe la respuesta." },
+            { sentence: "________ came to the meeting.", answer: "Nobody", es: "Nadie vino a la reunión." },
+            { sentence: "Can ________ help me?", answer: "anybody", es: "¿Puede ayudarme alguien?" },
+            { sentence: "________ can play this game.", answer: "Anybody", es: "Cualquiera puede jugar este juego." },
+            { sentence: "________ is ready for the trip.", answer: "Everything", es: "Todo está listo para el viaje." },
+            { sentence: "I understand ________.", answer: "everything", es: "Entiendo todo." },
+            { sentence: "I need ________ to drink.", answer: "something", es: "Necesito algo para tomar." },
+            { sentence: "________ is in my bag.", answer: "Something", es: "Algo está en mi bolso." },
+            { sentence: "There is ________ in the fridge.", answer: "nothing", es: "No hay nada en el refrigerador." },
+            { sentence: "She said ________.", answer: "nothing", es: "Ella no dijo nada." },
+            { sentence: "Do you want ________ to eat?", answer: "anything", es: "¿Quieres algo para comer?" },
+            { sentence: "You can eat ________.", answer: "anything", es: "Puedes comer cualquier cosa." },
+            { sentence: "We see phones ________.", answer: "everywhere", es: "Vemos teléfonos en todas partes." },
+            { sentence: "I looked for my keys ________.", answer: "everywhere", es: "Busqué mis llaves en todas partes." },
+            { sentence: "Let's go ________ quiet.", answer: "somewhere", es: "Vayamos a algún lugar tranquilo." },
+            { sentence: "My glasses are ________ here.", answer: "somewhere", es: "Mis gafas están en algún lugar por aquí." },
+            { sentence: "My cat is ________ to be found.", answer: "nowhere", es: "Mi gato no está por ninguna parte." },
+            { sentence: "We have ________ to go tonight.", answer: "nowhere", es: "No tenemos a dónde ir esta noche." },
+            { sentence: "We can sit ________.", answer: "anywhere", es: "Podemos sentarnos donde sea." },
+            { sentence: "I can't find my notebook ________.", answer: "anywhere", es: "No puedo encontrar mi cuaderno en ninguna parte." }
+        ];
+
+        /* =====================================================================
+           2. EFECTOS DE SONIDO (WEB AUDIO API) Y PRONUNCIACIÓN (SPEECH API)
+        ====================================================================== */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+            if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'error') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(175, now + 0.25);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                    osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                });
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                osc.start(now);
+                osc.stop(now + 0.55);
+            }
+        }
+
+        function speakWord(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.92;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        /* =====================================================================
+           3. TEMA DÍA / NOCHE Y NAVEGACIÓN DE PESTAÑAS
+        ====================================================================== */
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+            document.getElementById('themeText').textContent = isDark ? 'Modo Día' : 'Modo Noche';
+        }
+
+        function switchTab(tabName) {
+            // Ocultar todas las vistas
+            ['flashcards', 'matching', 'test'].forEach(id => {
+                document.getElementById(`view-${id}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${id}`);
+                btn.className = "tab-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all bg-sage-50 dark:bg-night-bg text-slate-600 dark:text-night-muted hover:bg-sage-100 dark:hover:bg-slate-800";
+            });
+
+            // Mostrar vista activa
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.className = "tab-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all bg-sage-500 text-white shadow-sm";
+
+            if (tabName === 'matching' && document.getElementById('matching-grid').children.length === 0) {
+                initMatchingGame();
+            }
+            if (tabName === 'test' && currentTestQuestions.length === 0) {
+                initTest();
+            }
+        }
+
+        /* =====================================================================
+           4. LÓGICA DE FLASHCARDS
+        ====================================================================== */
+        let filteredCards = [...PRONOUNS_DATA];
+        let currentCardIndex = 0;
+        let isFlipped = false;
+
+        function currentCard() {
+            return filteredCards[currentCardIndex];
+        }
+
+        function renderFlashcard() {
+            const card = currentCard();
+            const inner = document.getElementById('flashcard-inner');
+            isFlipped = false;
+            inner.classList.remove('rotate-y-180');
+
+            document.getElementById('fc-category-badge').textContent = card.category;
+            document.getElementById('fc-counter').textContent = `${currentCardIndex + 1} / ${filteredCards.length}`;
+            document.getElementById('fc-word').textContent = card.en;
+            document.getElementById('fc-translation').textContent = card.es;
+            document.getElementById('fc-ex1-en').textContent = card.ex1.en;
+            document.getElementById('fc-ex1-es').textContent = card.ex1.es;
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            const inner = document.getElementById('flashcard-inner');
+            if (isFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextCard() {
+            currentCardIndex = (currentCardIndex + 1) % filteredCards.length;
+            renderFlashcard();
+        }
+
+        function prevCard() {
+            currentCardIndex = (currentCardIndex - 1 + filteredCards.length) % filteredCards.length;
+            renderFlashcard();
+        }
+
+        function filterFlashcards(category) {
+            // Actualizar estilos de botones de filtro
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-night-card border border-sage-200 dark:border-night-border text-slate-600 dark:text-slate-300 hover:bg-sage-50 transition";
+            });
+            const activeFilter = document.getElementById(`filter-${category}`);
+            activeFilter.className = "filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sage-600 text-white shadow-sm transition";
+
+            filteredCards = category === 'all'
+                ? [...PRONOUNS_DATA]
+                : PRONOUNS_DATA.filter(item => item.category === category);
+            currentCardIndex = 0;
+            renderFlashcard();
+        }
+
+        /* =====================================================================
+           5. JUEGO DE UNIR PAREJAS (6 PALABRAS = 12 TARJETAS QUE DESAPARECEN Y SUBEN)
+        ====================================================================== */
+        let selectedCards = [];
+        let matchedPairsCount = 0;
+        let isCheckingMatch = false;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function initMatchingGame() {
+            const grid = document.getElementById('matching-grid');
+            const winBox = document.getElementById('matching-win');
+            grid.innerHTML = '';
+            grid.classList.remove('hidden');
+            winBox.classList.add('hidden');
+
+            selectedCards = [];
+            matchedPairsCount = 0;
+            isCheckingMatch = false;
+            document.getElementById('match-progress').textContent = '0';
+
+            // Seleccionar 6 palabras aleatorias
+            const sixWords = shuffleArray(PRONOUNS_DATA).slice(0, 6);
+
+            // Crear 12 tarjetas (6 en inglés, 6 en español)
+            let deck = [];
+            sixWords.forEach(item => {
+                deck.push({ pairId: item.id, text: item.en, lang: 'en' });
+                deck.push({ pairId: item.id, text: item.es, lang: 'es' });
+            });
+
+            deck = shuffleArray(deck);
+
+            deck.forEach((cardData, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.pairId = cardData.pairId;
+                btn.dataset.lang = cardData.lang;
+                btn.dataset.text = cardData.text;
+
+                if (cardData.lang === 'en') {
+                    // Estilo color salvia suave para tarjetas en Inglés
+                    btn.className = "match-card h-24 sm:h-28 p-3 rounded-2xl bg-sage-50 dark:bg-emerald-950/35 border-2 border-sage-200 dark:border-emerald-800/70 shadow-sm hover:border-sage-500 flex flex-col items-center justify-center text-center cursor-pointer select-none";
+                    btn.innerHTML = `
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-sage-700 dark:text-emerald-300 mb-1">English</span>
+                        <span class="font-bold text-base sm:text-lg text-slate-800 dark:text-white leading-tight">${cardData.text}</span>
+                    `;
+                } else {
+                    // Estilo color ámbar cálido suave para tarjetas en Español
+                    btn.className = "match-card h-24 sm:h-28 p-3 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border-2 border-amber-200 dark:border-amber-800/70 shadow-sm hover:border-amber-500 flex flex-col items-center justify-center text-center cursor-pointer select-none";
+                    btn.innerHTML = `
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-300 mb-1">Español</span>
+                        <span class="font-bold text-base sm:text-lg text-slate-800 dark:text-white leading-tight">${cardData.text}</span>
+                    `;
+                }
+
+                btn.onclick = () => handleMatchClick(btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleMatchClick(cardEl) {
+            if (isCheckingMatch) return;
+            if (cardEl.classList.contains('matched-out')) return;
+
+            // Si ya estaba seleccionada, deseleccionar
+            if (selectedCards.includes(cardEl)) {
+                cardEl.classList.remove('ring-4', 'ring-sage-500', 'scale-[1.03]');
+                selectedCards = [];
+                return;
+            }
+
+            // Pronunciar si es la palabra en inglés
+            if (cardEl.dataset.lang === 'en') {
+                speakWord(cardEl.dataset.text);
+            }
+
+            // Marcar tarjeta como seleccionada
+            cardEl.classList.add('ring-4', 'ring-sage-500', 'scale-[1.03]');
+            selectedCards.push(cardEl);
+
+            if (selectedCards.length === 2) {
+                isCheckingMatch = true;
+                const [first, second] = selectedCards;
+
+                const isMatch = (first.dataset.pairId === second.dataset.pairId) && (first.dataset.lang !== second.dataset.lang);
+
+                if (isMatch) {
+                    playTone('success');
+                    first.classList.add('!bg-emerald-100', 'dark:!bg-emerald-900/50', '!border-emerald-500');
+                    second.classList.add('!bg-emerald-100', 'dark:!bg-emerald-900/50', '!border-emerald-500');
+
+                    setTimeout(() => {
+                        // Animación de salida
+                        first.classList.add('matched-out');
+                        second.classList.add('matched-out');
+
+                        setTimeout(() => {
+                            // Eliminar del DOM para que CSS Grid ordene automáticamente hacia arriba las tarjetas restantes
+                            first.remove();
+                            second.remove();
+
+                            matchedPairsCount++;
+                            document.getElementById('match-progress').textContent = matchedPairsCount;
+                            selectedCards = [];
+                            isCheckingMatch = false;
+
+                            if (matchedPairsCount === 6) {
+                                playTone('win');
+                                document.getElementById('matching-grid').classList.add('hidden');
+                                document.getElementById('matching-win').classList.remove('hidden');
+                            }
+                        }, 300);
+                    }, 300);
+                } else {
+                    playTone('error');
+                    first.classList.add('animate-shake', '!border-rose-400', '!bg-rose-50', 'dark:!bg-rose-900/40');
+                    second.classList.add('animate-shake', '!border-rose-400', '!bg-rose-50', 'dark:!bg-rose-900/40');
+
+                    setTimeout(() => {
+                        [first, second].forEach(el => {
+                            el.classList.remove(
+                                'animate-shake', '!border-rose-400', '!bg-rose-50', 'dark:!bg-rose-900/40',
+                                'ring-4', 'ring-sage-500', 'scale-[1.03]'
+                            );
+                        });
+                        selectedCards = [];
+                        isCheckingMatch = false;
+                    }, 550);
+                }
+            }
+        }
+
+        /* =====================================================================
+           6. TEST DE COMPLETAR 10 ORACIONES AL AZAR (CALIFICACIÓN DE 1.0 A 5.0)
+        ====================================================================== */
+        let currentTestQuestions = [];
+        let currentQIndex = 0;
+        let testScore = 0;
+        let questionAnswered = false;
+
+        function initTest() {
+            // Seleccionar 10 oraciones al azar del banco de las 24 oraciones
+            currentTestQuestions = shuffleArray(ALL_SENTENCES).slice(0, 10);
+            currentQIndex = 0;
+            testScore = 0;
+            questionAnswered = false;
+
+            document.getElementById('student-name-input').value = '';
+            document.getElementById('name-error-msg').classList.add('hidden');
+            document.getElementById('test-container').classList.remove('hidden');
+            document.getElementById('test-name-step').classList.add('hidden');
+            document.getElementById('test-results').classList.add('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            questionAnswered = false;
+            const q = currentTestQuestions[currentQIndex];
+
+            document.getElementById('q-number').textContent = currentQIndex + 1;
+            document.getElementById('q-score').textContent = testScore;
+            document.getElementById('q-progress-bar').style.width = `${((currentQIndex + 1) / 10) * 100}%`;
+
+            document.getElementById('q-sentence').textContent = q.sentence;
+            document.getElementById('q-hint-es').textContent = `(${q.es})`;
+
+            // Ocultar feedback
+            const feedbackEl = document.getElementById('q-feedback');
+            feedbackEl.classList.add('hidden');
+
+            // Generar 2 opciones (1 correcta + 1 distractor) respetando mayúscula/minúscula inicial
+            const startsCapital = q.answer[0] === q.answer[0].toUpperCase();
+            const allWords = PRONOUNS_DATA.map(p => startsCapital ? p.en : p.en.toLowerCase());
+            const distractors = shuffleArray(allWords.filter(w => w.toLowerCase() !== q.answer.toLowerCase())).slice(0, 1);
+            const options = shuffleArray([q.answer, ...distractors]);
+
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = opt;
+                btn.className = "option-btn py-4 px-5 rounded-2xl bg-white dark:bg-night-bg border-2 border-sage-200 dark:border-night-border font-bold text-base sm:text-lg text-slate-800 dark:text-white hover:border-sage-500 hover:bg-sage-50 dark:hover:bg-slate-800 transition shadow-sm active:scale-98";
+                btn.onclick = () => checkTestAnswer(btn, opt, q);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkTestAnswer(selectedBtn, selectedOpt, q) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const isCorrect = selectedOpt.toLowerCase() === q.answer.toLowerCase();
+            const fullSentence = q.sentence.replace('________', q.answer);
+
+            // Actualizar oración con la respuesta rellena
+            document.getElementById('q-sentence').innerHTML = q.sentence.replace(
+                '________',
+                `<span class="underline decoration-2 underline-offset-4 text-sage-600 dark:text-sage-200">${q.answer}</span>`
+            );
+
+            // Deshabilitar botones y resaltar respuesta correcta/incorrecta
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent.toLowerCase() === q.answer.toLowerCase()) {
+                    btn.classList.add('!bg-emerald-100', 'dark:!bg-emerald-900/40', '!border-emerald-500', '!text-emerald-800', 'dark:!text-emerald-200');
+                } else if (btn === selectedBtn && !isCorrect) {
+                    btn.classList.add('!bg-rose-100', 'dark:!bg-rose-900/40', '!border-rose-500', '!text-rose-800', 'dark:!text-rose-200');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const feedbackEl = document.getElementById('q-feedback');
+            feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'dark:bg-emerald-900/20', 'dark:text-emerald-200', 'dark:bg-rose-900/20', 'dark:text-rose-200');
+
+            if (isCorrect) {
+                testScore++;
+                document.getElementById('q-score').textContent = testScore;
+                playTone('success');
+                speakWord(fullSentence);
+                feedbackEl.classList.add('bg-emerald-50', 'dark:bg-emerald-900/25', 'text-emerald-800', 'dark:text-emerald-200', 'border', 'border-emerald-200', 'dark:border-emerald-800');
+                document.getElementById('q-feedback-icon').textContent = '✅';
+                document.getElementById('q-feedback-title').textContent = '¡Correcto!';
+            } else {
+                playTone('error');
+                feedbackEl.classList.add('bg-rose-50', 'dark:bg-rose-900/25', 'text-rose-800', 'dark:text-rose-200', 'border', 'border-rose-200', 'dark:border-rose-800');
+                document.getElementById('q-feedback-icon').textContent = '❌';
+                document.getElementById('q-feedback-title').textContent = `Incorrecto. La respuesta correcta es "${q.answer}".`;
+            }
+
+            document.getElementById('q-feedback-full').textContent = fullSentence;
+            document.getElementById('q-next-btn').textContent = currentQIndex === 9 ? 'Finalizar Test →' : 'Siguiente →';
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < 9) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                showNameInputStep();
+            }
+        }
+
+        function showNameInputStep() {
+            document.getElementById('test-container').classList.add('hidden');
+            document.getElementById('test-name-step').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('student-name-input').focus();
+            }, 100);
+        }
+
+        function revealStudentResult() {
+            const nameInput = document.getElementById('student-name-input');
+            const errorMsg = document.getElementById('name-error-msg');
+            const studentName = nameInput.value.trim();
+
+            if (!studentName) {
+                errorMsg.classList.remove('hidden');
+                nameInput.classList.add('animate-shake', '!border-rose-400');
+                setTimeout(() => nameInput.classList.remove('animate-shake', '!border-rose-400'), 400);
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+            document.getElementById('test-name-step').classList.add('hidden');
+            document.getElementById('test-results').classList.remove('hidden');
+
+            // Cálculo de calificación en escala de 1.0 a 5.0
+            // 0 aciertos = 1.0 | 10 aciertos = 5.0
+            const grade = (1 + (testScore / 10) * 4).toFixed(1);
+
+            document.getElementById('res-student-summary').textContent = `Estudiante: ${studentName} y su calificación: ${grade}`;
+            document.getElementById('res-grade').textContent = grade;
+            document.getElementById('res-correct').textContent = testScore;
+
+            const emojiEl = document.getElementById('res-emoji');
+            const msgEl = document.getElementById('res-message');
+
+            if (grade >= 4.5) {
+                playTone('win');
+                emojiEl.textContent = '🏆';
+                msgEl.textContent = '¡Sobresaliente! Dominas perfectamente los pronombres indefinidos.';
+            } else if (grade >= 3.5) {
+                playTone('success');
+                emojiEl.textContent = '🌟';
+                msgEl.textContent = '¡Buen trabajo! Tienes un sólido manejo del tema.';
+            } else if (grade >= 3.0) {
+                playTone('success');
+                emojiEl.textContent = '👍';
+                msgEl.textContent = '¡Aprobado! Repasa un poco más con las flashcards para perfeccionar.';
+            } else {
+                emojiEl.textContent = '📚';
+                msgEl.textContent = 'Sigue practicando con las flashcards y el juego de parejas para subir tu nota.';
+            }
+        }
+
+        // Inicializar app al cargar
+        window.onload = function () {
+            renderFlashcard();
+        };
+    </script>
+</body>
+</html> 
